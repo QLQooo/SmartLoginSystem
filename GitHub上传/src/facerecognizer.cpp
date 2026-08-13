@@ -618,15 +618,21 @@ std::vector<FaceDet> FaceRecognizer::detect(const uint8_t* bgr, int width, int h
     }
     nms(raw, kNms, kTopK);
 
+    // 检测结果位于 640x640 输入坐标系，换算回原始图像坐标
+    const float sx = float(width) / float(kInput);
+    const float sy = float(height) / float(kInput);
     result.reserve(raw.size());
     for (const auto& det : raw) {
         FaceDet fd;
-        fd.x = det.x1;
-        fd.y = det.y1;
-        fd.w = det.x2 - det.x1;
-        fd.h = det.y2 - det.y1;
+        fd.x = det.x1 * sx;
+        fd.y = det.y1 * sy;
+        fd.w = (det.x2 - det.x1) * sx;
+        fd.h = (det.y2 - det.y1) * sy;
         fd.score = det.score;
-        std::memcpy(fd.landmarks, det.landmarks, sizeof(det.landmarks));
+        for (int n = 0; n < 5; ++n) {
+            fd.landmarks[n * 2] = det.landmarks[n * 2] * sx;
+            fd.landmarks[n * 2 + 1] = det.landmarks[n * 2 + 1] * sy;
+        }
         result.push_back(fd);
     }
     return result;

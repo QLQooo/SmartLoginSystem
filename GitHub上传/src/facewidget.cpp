@@ -122,7 +122,8 @@ void FaceWidget::onFrame() {
         detectPending_ = true;
         ++requestCounter_;
         QMetaObject::invokeMethod(worker_, "detectFrame", Qt::QueuedConnection,
-                                  Q_ARG(QImage, latestFrame_), Q_ARG(quint64, requestCounter_));
+                                  Q_ARG(QImage, latestFrame_),
+                                  Q_ARG(quint64, requestCounter_));
     }
 }
 
@@ -132,7 +133,7 @@ void FaceWidget::updatePreview() {
     if (target.isEmpty()) target = latestFrame_.size();
     QImage scaled = latestFrame_.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
-    if (hasFace_ && !latestFrame_.isNull()) {
+    if (hasFace_) {
         double sx = double(scaled.width()) / latestFrame_.width();
         double sy = double(scaled.height()) / latestFrame_.height();
         QRect box(int(faceBox_.x() * sx), int(faceBox_.y() * sy),
